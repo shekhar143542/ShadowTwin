@@ -102,12 +102,45 @@ attacker; watch the flows appear on the dashboard.
 To stop everything, press **Ctrl+C** in the terminal running `start.sh` (or close the
 five terminals on Windows).
 
+On the dashboard, use the **Defence mode** switch to compare the three modes live:
+**Monitor** (no protection), **Block-all** (naive — also blocks the benign update burst),
+and **ShadowTwin** (isolates only the confirmed attacker).
+
 ## Run the tests
 
 ```bash
-.venv/bin/python -m pytest -q        # macOS / Linux
-.venv\Scripts\python -m pytest -q    # Windows
+PYTHONPATH=. .venv/bin/python -m pytest -q        # macOS / Linux
 ```
+
+## Train the radar (only if the model is missing)
+
+```bash
+PYTHONPATH=. .venv/bin/python services/shadowtwin/train_radar.py
+```
+The trained model is committed (41 KB), so a fresh clone can skip this.
+
+## Run the evaluation (Phase 5)
+
+```bash
+PYTHONPATH=. .venv/bin/python experiments/evaluate.py
+```
+Writes metrics and charts to `experiments/results/`. It uses a synthetic dataset;
+the real corpora (CICIDS2017, UNSW-NB15, Edge-IIoTset) drop in via the adapter stub in
+`experiments/synth.py`.
+
+## The pipeline (what ShadowTwin does)
+
+1. **Radar** (`services/shadowtwin/radar.py`) — self-supervised 1D-CNN scores each
+   source's trajectory; drift over threshold ⇒ quarantine.
+2. **Twin** (`twin.py`) — replays quarantined flows in a disposable shop copy (port 8002)
+   and records what they reach for.
+3. **Mutation** (`mutation.py`) — replays mutated variants; survival ratio confirms a
+   robust threat.
+4. **Policy** (`policy.py`) — reversible allow/throttle/isolate.
+5. **Audit** (`audit.py`) — tamper-evident hash-chained log of every decision.
+
+Docs: `docs/PLAN.md` (plan), `docs/DEMO.md` (5-min demo script), `docs/VIVA.md`
+(Q&A), `docs/PAPER.md` (IEEE draft).
 
 ## Troubleshooting
 

@@ -44,16 +44,33 @@ cd ~/Documents/ShadowTwin
 Open the dashboard (`:3002`) and the attacker (`:3001`) side by side. Click a
 button on the left; watch flows appear on the right.
 
+## Review milestones
+
+- **Review 0** — proposal (done).
+- **Review 1 — 50% implementation target: Phases 1–4 complete.** The entire live
+  pipeline works: radar → twin → mutation test → reversible containment, with the
+  headline three-mode demo (no protection / block-all / ShadowTwin). This is the
+  "working system" half.
+- **Final — remaining 50%: Phases 5–6.** Dataset evaluation (CICIDS2017,
+  UNSW-NB15, Edge-IIoTset), leave-one-family-out, ablations, measured FPR /
+  latency, and the IEEE paper. This is the "experimental validation" half.
+
+Design standard for all screens: premium, professional, clean, information-rich.
+
 ## Phases
 
 | Phase | Build | Status |
 |-------|-------|--------|
 | 1 | Shop, recording gateway, traffic/attack console, live dashboard | **done** |
-| 2 | 1D-CNN manifold-drift radar → quarantine unfamiliar flows | next |
-| 3 | Ephemeral behaviour twin: replay quarantined flow, record what it touches | |
-| 4 | Mutation tester + rubber-band policy engine + hash-chained audit log | |
-| 5 | Dataset experiments (CICIDS2017, UNSW-NB15, Edge-IIoTset), ablations, charts | |
-| 6 | Polish, demo script, viva Q&A, IEEE paper draft | |
+| 2 | 1D-CNN manifold-drift radar → quarantine unfamiliar flows | **done** |
+| 3 | Ephemeral behaviour twin: replay quarantined flow, record what it touches | **done** |
+| 4 | Mutation tester + rubber-band policy engine + hash-chained audit log + 3 modes | **done** |
+| 5 | Evaluation harness, leave-one-family-out, baselines, ablations, charts (synthetic set; real corpora pending) | **done** |
+| 6 | Premium UI, demo script, viva Q&A, IEEE paper draft | **done** |
+
+Remaining for the final review: run the harness on the real public corpora
+(CICIDS2017, UNSW-NB15, Edge-IIoTset) via the adapter in `experiments/synth.py`,
+add scan-sensitive radar features (the recon-evasion finding), and finalise the paper.
 
 The `triage()` function in `services/shadowtwin/gateway.py` is where phases 2–4
 plug in. Today it always returns `allow`, so Phase 1 shows the **problem**: the

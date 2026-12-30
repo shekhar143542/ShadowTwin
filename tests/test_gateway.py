@@ -24,17 +24,51 @@ def test_shop_hides_sensitive_data_in_real_mode():
 
 def test_products_are_available():
     data = shop_main.list_products()
-    assert len(data["products"]) == 5
+    assert len(data["products"]) == 6
 
 
-def test_triage_allows_in_phase_one():
-    flow = gateway.Flow(
-        ts=0.0, source_ip="10.0.0.66", label="probe", method="GET",
-        path="/api/internal/config", path_depth=3, body_size=0, inter_arrival=0.01,
-    )
-    decision, reasons = gateway.triage(flow)
-    assert decision == "allow"
-    assert reasons == []
+def _run_sequence(ip, steps):
+    """Feed a sequence of (method, path, inter_arrival) through triage for one
+    source and return the resulting flows."""
+    gateway._WINDOWS.pop(ip, None)  # fresh window for this source
+    flows = []
+    for method, path, inter in steps:
+        f = gateway.Flow(
+            ts=0.0, source_ip=ip, label="t", method=method, path=path,
+            path_depth=len([p for p in path.split("/") if p]),
+            body_size=0, inter_arrival=inter,
+        )
+        f.decision, f.reasons = gateway.triage(f)
+        flows.append(f)
+    return flows
+
+
+def test_radar_is_trained():
+    # These tests assume the model has been trained (train_radar.py).
+    assert gateway.RADAR.ready, "radar model not trained — run train_radar.py"
+
+
+def test_normal_shopper_is_not_quarantined():
+    flows = _run_sequence("1.1.1.1", [
+        ("GET", "/api/products", 0.0),
+        ("GET", "/api/products/3", 0.6),
+        ("POST", "/api/login", 0.5),
+        ("POST", "/api/orders", 0.4),
+    ])
+    assert not any(f.quarantine for f in flows)
+    assert all(f.decision == "allow" for f in flows)
+
+
+def test_attack_trajectory_gets_quarantined():
+    flows = _run_sequence("2.2.2.2", [
+        ("GET", "/api/products", 0.0),
+        ("GET", "/api/products/1", 0.01),
+        ("GET", "/api/admin/customers", 0.01),
+        ("GET", "/api/internal/config", 0.01),
+        ("GET", "/api/admin/customers", 0.01),
+    ])
+    assert any(f.quarantine for f in flows), "attack trajectory should quarantine"
+    assert any(f.decision == "quarantine" for f in flows)
 
 
 def test_flow_feature_shapes():

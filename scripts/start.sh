@@ -14,6 +14,9 @@ trap cleanup EXIT INT TERM
 echo "starting real shop (private) on 8001…"
 "$PY" -m uvicorn services.shop_api.main:app --host 127.0.0.1 --port 8001 --log-level warning & pids+=($!)
 
+echo "starting ephemeral twin shop (private) on 8002…"
+TWIN=1 "$PY" -m uvicorn services.shop_api.main:app --host 127.0.0.1 --port 8002 --log-level warning & pids+=($!)
+
 echo "starting ShadowTwin gateway on 8000…"
 PYTHONPATH="$ROOT" "$PY" -m uvicorn services.shadowtwin.gateway:app --host 127.0.0.1 --port 8000 --log-level warning & pids+=($!)
 
