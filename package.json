@@ -1,0 +1,10 @@
+{
+  "name": "shadowtwin",
+  "private": true,
+  "workspaces": ["apps/*"],
+  "scripts": {
+    "build:shop": "npm run build -w shop",
+    "build:attacker": "npm run build -w attacker",
+    "build:dashboard": "npm run build -w dashboard"
+  }
+}
