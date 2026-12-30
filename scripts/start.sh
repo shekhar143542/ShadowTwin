@@ -19,7 +19,7 @@ PYTHONPATH="$ROOT" "$PY" -m uvicorn services.shadowtwin.gateway:app --host 127.0
 
 for app in shop attacker dashboard; do
   echo "starting $app website…"
-  ( cd "apps/$app" && npm run start >/tmp/st_$app.log 2>&1 ) & pids+=($!)
+  ( cd "apps/$app" && npm run dev >/tmp/st_$app.log 2>&1 ) & pids+=($!)
 done
 
 echo
