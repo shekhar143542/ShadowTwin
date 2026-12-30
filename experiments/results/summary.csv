@@ -1,0 +1,6 @@
+method,recall,benign_fpr,shift_fpr,latency_ms
+supervised,0.49075,0.0,0.0,0.005
+ood_softmax,0.75,0.362,1.0,1.10575
+always_quarantine,1.0,1.0,1.0,0.001
+shadowtwin_radar,0.75,0.333,1.0,1.07225
+shadowtwin_full,0.43125,0.0,0.0,1.127

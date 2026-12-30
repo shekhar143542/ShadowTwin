@@ -24,11 +24,18 @@ app = FastAPI(title=APP_NAME)
 
 # ---- Fake catalogue (not real products, not real prices of anything) --------
 PRODUCTS = [
-    {"id": 1, "name": "Cotton T-Shirt", "price": 499, "stock": 40},
-    {"id": 2, "name": "Running Shoes", "price": 2499, "stock": 18},
-    {"id": 3, "name": "Steel Water Bottle", "price": 699, "stock": 55},
-    {"id": 4, "name": "Backpack", "price": 1799, "stock": 12},
-    {"id": 5, "name": "Wireless Earbuds", "price": 1999, "stock": 25},
+    {"id": 1, "name": "Cotton T-Shirt", "price": 499, "stock": 40,
+     "category": "Apparel", "rating": 4.6, "blurb": "Soft combed-cotton everyday tee."},
+    {"id": 2, "name": "Running Shoes", "price": 2499, "stock": 18,
+     "category": "Footwear", "rating": 4.8, "blurb": "Lightweight trainers with cushioned soles."},
+    {"id": 3, "name": "Steel Water Bottle", "price": 699, "stock": 55,
+     "category": "Lifestyle", "rating": 4.4, "blurb": "Insulated 750ml, keeps drinks cold 24h."},
+    {"id": 4, "name": "Backpack", "price": 1799, "stock": 12,
+     "category": "Bags", "rating": 4.7, "blurb": "22L water-resistant daypack with laptop sleeve."},
+    {"id": 5, "name": "Wireless Earbuds", "price": 1999, "stock": 25,
+     "category": "Audio", "rating": 4.5, "blurb": "Noise-isolating buds, 30h battery case."},
+    {"id": 6, "name": "Mechanical Keyboard", "price": 3499, "stock": 9,
+     "category": "Tech", "rating": 4.9, "blurb": "Hot-swappable switches, compact 75% layout."},
 ]
 
 # Fake customers. These names and emails are invented for the demo only.
@@ -121,3 +128,10 @@ def internal_config():
 def twin_trace():
     """Only the twin exposes this, so the gateway can collect what happened."""
     return {"trace": TWIN_TRACE, "count": len(TWIN_TRACE)}
+
+
+@app.post("/__twin/reset")
+def twin_reset():
+    """Clear the twin's trace so each replay is observed in isolation."""
+    TWIN_TRACE.clear()
+    return {"ok": True}

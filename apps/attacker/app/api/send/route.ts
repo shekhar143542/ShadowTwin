@@ -46,6 +46,8 @@ export async function POST(req: NextRequest) {
 
   let sent = 0;
   let stolen = 0;
+  let blocked = 0;       // requests ShadowTwin contained (HTTP 423)
+  let reached = 0;       // requests that reached the shop at all
   for (const step of plan.steps) {
     try {
       const r = await fetch(GATEWAY + step.path, {
@@ -58,8 +60,9 @@ export async function POST(req: NextRequest) {
         body: step.body ? JSON.stringify(step.body) : undefined,
       });
       sent++;
-      // On the real shop, admin/internal return 403, so nothing is taken. We
-      // report whether the sensitive paths were reachable, to show the problem.
+      if (r.status === 423) blocked++;          // contained by ShadowTwin
+      else reached++;                           // reached the shop
+      // On the real shop, admin/internal return 403, so nothing is taken.
       if (step.path.includes("/admin/") || step.path.includes("/internal/")) {
         if (r.status === 200) stolen++;
       }
@@ -67,5 +70,8 @@ export async function POST(req: NextRequest) {
       // gateway offline; ignore for the demo
     }
   }
-  return NextResponse.json({ scenario, sent, source_ip: plan.ip, data_reached: stolen });
+  return NextResponse.json({
+    scenario, sent, source_ip: plan.ip,
+    data_reached: stolen, blocked, reached,
+  });
 }

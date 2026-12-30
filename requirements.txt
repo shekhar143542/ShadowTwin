@@ -2,3 +2,8 @@ fastapi
 uvicorn
 httpx
 pytest
+matplotlib
+pandas
+scikit-learn
+numpy
+torch
